@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مرئيات AI — استوديو الفيديو السينمائي المرئي</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Cairo:wght@600;700;800;900&display=swap');
+
+:root{
+  --bg:#070a14; --bg2:#0d1322; --panel:#121a2e; --panel2:#1a2440;
+  --line:#283452; --txt:#eef2fb; --txt-dim:#8492b5;
+  --accent:#22d3a8; --accent2:#8b6cf0; --gold:#f0b84a;
+  --glow:rgba(34,211,168,.28); --danger:#f4666e;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Tajawal',sans-serif;color:var(--txt);min-height:100vh;
+  background:
+    radial-gradient(ellipse 70% 50% at 85% -5%,rgba(139,108,240,.14),transparent),
+    radial-gradient(ellipse 60% 45% at 5% 105%,rgba(34,211,168,.11),transparent),
+    var(--bg);
+  overflow-x:hidden;
+}
+
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 32px;border-bottom:1px solid var(--line);
+  background:rgba(7,10,20,.78);backdrop-filter:blur(14px);
+  position:sticky;top:0;z-index:50;
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.logo{
+  width:48px;height:48px;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:25px;
+  box-shadow:0 0 26px var(--glow);
+}
+.brand h1{font-family:'Cairo';font-size:21px;font-weight:900;}
+.brand p{font-size:11.5px;color:var(--txt-dim);margin-top:2px;}
+.badge-cine{
+  font-size:11px;padding:6px 13px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(240,184,74,.18),rgba(139,108,240,.18));
+  border:1px solid var(--gold);color:var(--gold);font-weight:700;
+}
+
+.wrap{max-width:1200px;margin:0 auto;padding:34px 24px 80px;}
+.hero{text-align:center;margin-bottom:30px;}
+.hero h2{
+  font-family:'Cairo';font-size:33px;font-weight:900;line-height:1.4;
+  background:linear-gradient(115deg,#fff 25%,var(--accent) 60%,var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:var(--txt-dim);font-size:14.5px;margin-top:10px;}
+
+.steps{display:flex;justify-content:center;gap:8px;margin:24px 0 30px;flex-wrap:wrap;}
+.step{
+  display:flex;align-items:center;gap:9px;font-size:12.5px;
+  padding:9px 16px;border-radius:30px;
+  background:var(--panel);border:1px solid var(--line);color:var(--txt-dim);transition:.35s;
+}
+.step.active{border-color:var(--accent);color:var(--txt);box-shadow:0 0 16px var(--glow);}
+.step.done{border-color:var(--accent);color:var(--accent);}
+.step .n{
+  width:22px;height:22px;border-radius:50%;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;
+}
+.step.active .n,.step.done .n{background:var(--accent);color:#04241a;}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:26px;margin-bottom:22px;
+}
+.card h3{font-family:'Cairo';font-size:17px;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+
+.drop{
+  border:2px dashed var(--line);border-radius:16px;padding:46px 24px;
+  text-align:center;cursor:pointer;transition:.3s;background:var(--bg2);
+}
+.drop:hover,.drop.over{border-color:var(--accent);background:rgba(34,211,168,.05);}
+.drop .ico{font-size:52px;margin-bottom:12px;}
+.drop h4{font-size:17px;margin-bottom:6px;}
+.drop p{color:var(--txt-dim);font-size:13px;}
+.formats{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;}
+.fmt{font-size:11px;padding:5px 12px;border-radius:8px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--txt-dim);}
+
+.filechip{
+  display:flex;align-items:center;gap:14px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:13px;padding:14px 18px;margin-top:14px;
+}
+.filechip .ic{font-size:30px;}
+.filechip .meta{flex:1;}
+.filechip .meta b{font-size:14px;}
+.filechip .meta span{font-size:12px;color:var(--txt-dim);}
+
+.opts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.opt{
+  flex:1;min-width:150px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:11px;padding:13px 15px;cursor:pointer;transition:.2s;
+}
+.opt:hover{border-color:var(--accent2);}
+.opt.sel{border-color:var(--accent);background:rgba(34,211,168,.07);}
+.opt b{font-size:13.5px;display:block;}
+.opt span{font-size:11.5px;color:var(--txt-dim);}
+
+.btn{
+  font-family:'Tajawal';font-weight:700;font-size:15px;padding:14px 30px;
+  border-radius:12px;border:none;cursor:pointer;transition:.25s;
+  display:inline-flex;align-items:center;gap:10px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),#10b981);color:#04241a;
+  box-shadow:0 6px 20px var(--glow);
+}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.btn-ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line);}
+.btn-ghost:hover{border-color:var(--accent);}
+.btn-row{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
+
+.proc{display:none;}
+.logbox{
+  background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+  padding:16px;font-size:13px;max-height:240px;overflow-y:auto;
+}
+.logline{padding:7px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;}
+.logline:last-child{border:none;}
+.logline.ok .tag{color:var(--accent);}
+.logline.run .tag{color:var(--gold);}
+.logline.err .tag{color:var(--danger);}
+.logline .txt{color:var(--txt-dim);}
+.bar{height:7px;background:var(--panel2);border-radius:20px;overflow:hidden;margin:14px 0;}
+.bar i{display:block;height:100%;width:0%;border-radius:20px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s;}
+
+.stage{display:none;}
+.canvas-shell{
+  background:#000;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);position:relative;aspect-ratio:16/9;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+#stage{width:100%;height:100%;display:block;}
+.scene-info{display:flex;justify-content:space-between;margin-top:14px;
+  font-size:13px;color:var(--txt-dim);}
+
+.scene-list{display:grid;gap:10px;}
+.scene-item{
+  background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+  padding:13px 16px;font-size:13px;display:flex;gap:12px;
+}
+.scene-item .num{
+  width:26px;height:26px;border-radius:7px;flex-shrink:0;
+  background:var(--accent2);color:#1a0e3d;font-weight:700;
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+}
+.scene-item .body b{display:block;margin-bottom:3px;}
+.scene-item .body span{color:var(--txt-dim);font-size:12px;}
+
+.hidden{display:none!important;}
+.note{
+  background:rgba(240,184,74,.08);border:1px solid rgba(240,184,74,.3);
+  border-radius:11px;padding:13px 16px;font-size:12.5px;
+  color:var(--gold);margin-top:14px;line-height:1.7;
+}
+input[type=password]{
+  width:100%;padding:12px 14px;border-radius:10px;background:var(--bg2);
+  border:1px solid var(--line);color:var(--txt);font-family:'Tajawal';
+  font-size:14px;margin-top:8px;
+}
+input:focus{outline:none;border-color:var(--accent);}
+.field-label{font-size:13px;color:var(--txt-dim);margin-top:14px;display:block;}
+footer{text-align:center;padding:30px;color:var(--txt-dim);font-size:12px;border-top:1px solid var(--line);}
+.spin{width:16px;height:16px;border:2px solid var(--line);
+  border-top-color:var(--accent);border-radius:50%;display:inline-block;
+  animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">🎬</div>
+    <div>
+      <h1>مرئيات AI</h1>
+      <p>استوديو الفيديو السينمائي المرئي</p>
+    </div>
+  </div>
+  <div class="badge-cine">✦ أيقونات + رسوم بيانية</div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h2>مستند واحد… فيديو سينمائي كامل — تلقائياً</h2>
+    <p>تحليل ذكي بـ Claude + محرّك إخراج سينمائي بحركة كاميرا وعمق وإضاءة — يعمل كاملاً في متصفحك</p>
+  </div>
+
+  <div class="steps" id="steps">
+    <div class="step active" data-s="1"><span class="n">1</span> رفع الملف</div>
+    <div class="step" data-s="2"><span class="n">2</span> استخراج المحتوى</div>
+    <div class="step" data-s="3"><span class="n">3</span> إخراج السيناريو بالذكاء الاصطناعي</div>
+    <div class="step" data-s="4"><span class="n">4</span> الإنتاج السينمائي</div>
+  </div>
+
+  <div class="card" id="cardUpload">
+    <h3>📂 المرحلة الأولى — رفع المستند</h3>
+    <div class="drop" id="drop">
+      <div class="ico">⬆️</div>
+      <h4>اسحب الملف هنا أو اضغط للاختيار</h4>
+      <p>يبدأ الإخراج السينمائي تلقائياً فور الرفع — بدون أي خطوة يدوية</p>
+      <div class="formats">
+        <span class="fmt">📊 Excel</span><span class="fmt">📝 Word</span>
+        <span class="fmt">📄 PDF</span><span class="fmt">🖼️ صورة</span>
+      </div>
+    </div>
+    <input type="file" id="fileInput" class="hidden"
+           accept=".xlsx,.xls,.docx,.pdf,.png,.jpg,.jpeg,.webp" />
+    <div id="fileChipBox"></div>
+
+    <span class="field-label">🎨 النمط البصري للفيديو</span>
+    <div class="opts" id="styleOpts">
+      <div class="opt sel" data-style="aurora"><b>🌌 أورورا</b><span>أخضر/بنفسجي فضائي</span></div>
+      <div class="opt" data-style="gov"><b>🏛️ رسمي حكومي</b><span>أزرق داكن مهيب</span></div>
+      <div class="opt" data-style="sunset"><b>🌅 شفقي</b><span>ذهبي دافئ</span></div>
+      <div class="opt" data-style="mono"><b>⬛ أحادي راقٍ</b><span>رمادي/أبيض أنيق</span></div>
+    </div>
+
+    <span class="field-label">🎙️ التعليق الصوتي العربي</span>
+    <div class="opts" id="voiceOpts">
+      <div class="opt sel" data-voice="on"><b>🔊 مع تعليق صوتي</b><span>يقرأ المشاهد تلقائياً</span></div>
+      <div class="opt" data-voice="off"><b>🔇 بدون صوت</b><span>موشن جرافيك صامت</span></div>
+    </div>
+    <div id="voiceConfig">
+      <span class="field-label">اختيار الصوت العربي وسرعة الإلقاء</span>
+      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+        <select id="voiceSelect" style="flex:2;min-width:200px;padding:11px 12px;border-radius:10px;
+          background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+          font-family:'Tajawal';font-size:13.5px">
+          <option>جارٍ تحميل الأصوات...</option>
+        </select>
+        <select id="voiceRate" style="flex:1;min-width:120px;padding:11px 12px;border-radius:10px;
+          background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+          font-family:'Tajawal';font-size:13.5px">
+          <option value="0.85">بطيء</option>
+          <option value="0.95" selected>معتدل</option>
+          <option value="1.1">سريع</option>
+        </select>
+        <button class="btn btn-ghost" id="voiceTest" style="padding:11px 18px;font-size:13px">
+          🔈 تجربة
+        </button>
+      </div>
+    </div>
+    <div class="note" id="voiceNote" style="background:rgba(34,211,168,.08);
+         border-color:rgba(34,211,168,.3);color:var(--accent)">
+      <b>ملاحظة:</b> جودة الصوت العربي تعتمد على نظام تشغيلك. أنظمة مثل
+      Windows وmacOS وChrome توفّر أصواتاً عربية طبيعية. إذا لم يظهر صوت عربي،
+      سيُستخدم أقرب صوت متاح. لاحقاً يمكن الترقية لصوت احترافي عبر خدمة ElevenLabs.
+    </div>
+
+    <span class="field-label">🔑 مفتاح Claude API (يبقى في متصفحك فقط)</span>
+    <input type="password" id="apiKey" placeholder="sk-ant-..." />
+    <label style="display:flex;align-items:center;gap:9px;margin-top:10px;
+           font-size:13px;color:var(--txt-dim);cursor:pointer">
+      <input type="checkbox" id="rememberKey" style="width:17px;height:17px;
+             accent-color:var(--accent);cursor:pointer" />
+      تذكّر المفتاح على هذا الجهاز (يُحفظ في متصفحك أنت فقط — لا يدخل ملف الكود)
+    </label>
+    <div class="note">
+      <b>تنبيه أمني:</b> لا تضع المفتاح داخل ملف الكود إطلاقاً — أي ملف HTML
+      نصّ مكشوف يُقرأ بسهولة. خيار "تذكّر المفتاح" أعلاه يحفظه في متصفحك وحده
+      بأمان. وعند النشر الفعلي على OmanDataPark استخدم وسيط PHP لإخفاء المفتاح
+      في الخادم.
+    </div>
+  </div>
+
+  <div class="card proc" id="cardProc">
+    <h3>⚙️ المعالجة الجارية</h3>
+    <div class="bar"><i id="progFill"></i></div>
+    <div class="logbox" id="logbox"></div>
+  </div>
+
+  <div class="card hidden" id="cardScenario">
+    <h3>🧠 السيناريو السينمائي من الذكاء الاصطناعي</h3>
+    <div class="scene-list" id="sceneList"></div>
+  </div>
+
+  <div class="card stage" id="cardStage">
+    <h3>🎞️ الفيديو السينمائي الناتج</h3>
+    <div class="canvas-shell">
+      <canvas id="stage" width="1920" height="1080"></canvas>
+    </div>
+    <div class="scene-info">
+      <span id="sceneLabel">جاهز للتشغيل</span>
+      <span id="durLabel"></span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnPlay">▶ تشغيل المعاينة</button>
+      <button class="btn btn-ghost" id="btnRender">⬇ إنتاج وتنزيل الفيديو</button>
+      <button class="btn btn-ghost" id="btnReset">↻ ملف جديد</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  مرئيات AI — المحرّك السينمائي · تطبيق HTML واحد · تحليل Claude + إخراج Canvas سينمائي · صفر تكلفة فيديو
+</footer>
+
+<script>
+/* ============================================================
+   مرئيات AI — المحرّك السينمائي
+   ============================================================ */
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const $ = id => document.getElementById(id);
+let currentFile=null, scenario=null, playing=false;
+let visualStyle = 'aurora';
+
+/* ---------- إدارة التعليق الصوتي ---------- */
+let voiceEnabled = true;
+let arabicVoices = [];
+let selectedVoice = null;
+
+function loadVoices(){
+  const all = speechSynthesis.getVoices();
+  // تفضيل الأصوات العربية، ثم البقية كاحتياط
+  arabicVoices = all.filter(v=>/ar|arabic/i.test(v.lang) || /arabic|عرب/i.test(v.name));
+  const fallback = all.filter(v=>!arabicVoices.includes(v));
+  const list = arabicVoices.length ? arabicVoices : fallback;
+  const sel = $('voiceSelect');
+  if(!list.length){ sel.innerHTML='<option>لا توجد أصوات متاحة</option>'; return; }
+  sel.innerHTML = list.map((v,i)=>
+    `<option value="${i}">${v.name} — ${v.lang}${arabicVoices.includes(v)?' ✓':''}</option>`
+  ).join('');
+  selectedVoice = list[0];
+  sel.dataset.pool = arabicVoices.length ? 'ar' : 'fb';
+  sel.onchange = ()=>{
+    const pool = arabicVoices.length ? arabicVoices : fallback;
+    selectedVoice = pool[+sel.value];
+  };
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}else{
+  voiceEnabled = false;
+}
+
+/* اختيار تشغيل/إيقاف الصوت */
+document.querySelectorAll('#voiceOpts .opt').forEach(o=>{
+  o.addEventListener('click',()=>{
+    document.querySelectorAll('#voiceOpts .opt').forEach(x=>x.classList.remove('sel'));
+    o.classList.add('sel');
+    voiceEnabled = o.dataset.voice==='on';
+    $('voiceConfig').style.display = voiceEnabled?'block':'none';
+    $('voiceNote').style.display = voiceEnabled?'block':'none';
+  });
+});
+
+/* تجربة الصوت */
+$('voiceTest').addEventListener('click',()=>{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance('هذا اختبار للتعليق الصوتي العربي في منصة مرئيات.');
+  u.lang='ar-SA';
+  if(selectedVoice) u.voice=selectedVoice;
+  u.rate=parseFloat($('voiceRate').value);
+  speechSynthesis.speak(u);
+});
+
+/* تجميع نص المشهد المنطوق */
+function sceneSpeech(scene){
+  if(scene.type==='intro') return [scene.heading,scene.sub].filter(Boolean).join('. ');
+  if(scene.type==='stat')  return [scene.value,scene.label||scene.sub].filter(Boolean).join('. ');
+  if(scene.type==='quote') return scene.text||scene.heading||'';
+  if(scene.type==='chart') return scene.heading||'';
+  if(scene.type==='outro') return [scene.heading,scene.sub].filter(Boolean).join('. ');
+  return [scene.heading,scene.sub].filter(Boolean).join('. ');
+}
+
+/* ---------- اختيار النمط البصري ---------- */
+document.querySelectorAll('#styleOpts .opt').forEach(o=>{
+  o.addEventListener('click', ()=>{
+    document.querySelectorAll('#styleOpts .opt').forEach(x=>x.classList.remove('sel'));
+    o.classList.add('sel');
+    visualStyle = o.dataset.style;
+  });
+});
+
+/* أطقم الألوان السينمائية */
+const PALETTES = {
+  aurora:{bgA:'#070a18',bgB:'#15243f',accent:'#22d3a8',accent2:'#8b6cf0',
+          glow:'rgba(34,211,168,0.5)',mood:'rgba(139,108,240,0.22)'},
+  gov:   {bgA:'#060c1c',bgB:'#0e2148',accent:'#4a9eff',accent2:'#7fb8ff',
+          glow:'rgba(74,158,255,0.5)',mood:'rgba(74,158,255,0.20)'},
+  sunset:{bgA:'#1a0e08',bgB:'#3d2410',accent:'#f0b84a',accent2:'#f07a4a',
+          glow:'rgba(240,184,74,0.5)',mood:'rgba(240,122,74,0.22)'},
+  mono:  {bgA:'#0c0c0e',bgB:'#26262c',accent:'#e8e8ee',accent2:'#9a9aa8',
+          glow:'rgba(232,232,238,0.4)',mood:'rgba(154,154,168,0.18)'}
+};
+
+/* ---------- خطوات وسجل ---------- */
+function setStep(n){
+  document.querySelectorAll('.step').forEach(el=>{
+    const s=+el.dataset.s;
+    el.classList.toggle('done',s<n);
+    el.classList.toggle('active',s===n);
+  });
+}
+function log(msg,type='run'){
+  const box=$('logbox');
+  const tag={run:'⏳',ok:'✓',err:'✕'}[type];
+  const line=document.createElement('div');
+  line.className='logline '+type;
+  line.innerHTML=`<span class="tag">${tag}</span><span class="txt">${msg}</span>`;
+  box.appendChild(line); box.scrollTop=box.scrollHeight;
+  return line;
+}
+function logDone(l){l.classList.remove('run');l.classList.add('ok');l.querySelector('.tag').textContent='✓';}
+function logFail(l){l.classList.remove('run');l.classList.add('err');l.querySelector('.tag').textContent='✕';}
+function prog(p){$('progFill').style.width=p+'%';}
+
+/* ---------- رفع الملف ---------- */
+const drop=$('drop'), fileInput=$('fileInput');
+drop.addEventListener('click',()=>fileInput.click());
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)handleFile(f);});
+fileInput.addEventListener('change',ev=>{if(ev.target.files[0])handleFile(ev.target.files[0]);});
+
+function fileIcon(n){
+  const e=n.split('.').pop().toLowerCase();
+  if(['xlsx','xls'].includes(e))return'📊';
+  if(e==='docx')return'📝'; if(e==='pdf')return'📄'; return'🖼️';
+}
+function fmtSize(b){
+  if(b<1024)return b+' B';
+  if(b<1048576)return(b/1024).toFixed(1)+' KB';
+  return(b/1048576).toFixed(1)+' MB';
+}
+function handleFile(file){
+  const key=$('apiKey').value.trim();
+  if(!key){alert('الرجاء إدخال مفتاح Claude API أولاً.');$('apiKey').focus();return;}
+  // حفظ المفتاح في متصفح المستخدم إن طلب ذلك
+  saveKeyIfRequested(key);
+  currentFile=file;
+  $('fileChipBox').innerHTML=`
+    <div class="filechip">
+      <span class="ic">${fileIcon(file.name)}</span>
+      <div class="meta"><b>${file.name}</b><br><span>${fmtSize(file.size)}</span></div>
+      <span class="spin"></span>
+    </div>`;
+  startPipeline(file,key);
+}
+
+/* ============================================================
+   1) استخراج المحتوى
+   ============================================================ */
+async function extractContent(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(['xlsx','xls'].includes(ext)){
+    const buf=await file.arrayBuffer();
+    const wb=XLSX.read(buf,{type:'array'});
+    let out='';
+    wb.SheetNames.forEach(n=>{out+=`=== ورقة: ${n} ===\n${XLSX.utils.sheet_to_csv(wb.Sheets[n])}\n\n`;});
+    return{kind:'جدول بيانات',text:out.slice(0,12000)};
+  }
+  if(ext==='docx'){
+    const buf=await file.arrayBuffer();
+    const r=await mammoth.extractRawText({arrayBuffer:buf});
+    return{kind:'مستند Word',text:r.value.slice(0,12000)};
+  }
+  if(ext==='pdf'){
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    let out=''; const pages=Math.min(pdf.numPages,15);
+    for(let i=1;i<=pages;i++){
+      const pg=await pdf.getPage(i);
+      const tc=await pg.getTextContent();
+      out+=tc.items.map(t=>t.str).join(' ')+'\n';
+    }
+    return{kind:'ملف PDF',text:out.slice(0,12000)};
+  }
+  const {data}=await Tesseract.recognize(file,'ara+eng');
+  return{kind:'صورة',text:(data.text||'').slice(0,8000)};
+}
+
+/* ============================================================
+   2) تحليل Claude — سيناريو سينمائي
+   ============================================================ */
+async function analyzeWithClaude(content,apiKey){
+  const sys=`أنت مخرج أفلام موشن جرافيك سينمائية. حوّل محتوى المستند إلى سيناريو فيديو سينمائي عربي.
+أرجع JSON فقط بلا أي نص إضافي أو Markdown، بهذا الشكل:
+{
+ "title":"عنوان الفيديو (٣-٦ كلمات)",
+ "subtitle":"جملة وصفية قصيرة",
+ "scenes":[
+   {"type":"intro","heading":"العنوان","sub":"وصف","camera":"zoom-in","icon":"star"},
+   {"type":"point","heading":"نقطة","sub":"شرح في سطر","camera":"pan-left","icon":"growth"},
+   {"type":"stat","value":"الرقم","label":"وصف الرقم","camera":"zoom-out","icon":"chart"},
+   {"type":"chart","heading":"عنوان المخطط","chartType":"bar","data":[{"label":"بند","value":75},{"label":"بند","value":40}],"camera":"zoom-in"},
+   {"type":"quote","text":"اقتباس أو رسالة محورية","camera":"pan-right","icon":"idea"},
+   {"type":"outro","heading":"الخلاصة","sub":"رسالة ختامية","camera":"zoom-in","icon":"check"}
+ ]
+}
+قواعد:
+- ٦ إلى ٩ مشاهد.
+- لكل مشهد حقل "icon" يصف رمزاً بصرياً مناسباً للمحتوى. اختر من هذه القائمة فقط:
+  star, growth, chart, target, team, shield, idea, check, document, gear, clock, location, money, alert, rocket, network.
+- type=stat للأرقام/النسب المفردة المهمة.
+- type=chart عند وجود مجموعة أرقام قابلة للمقارنة في المستند: ضع chartType من (bar أو pie أو line)،
+  وحقل data كمصفوفة من {label, value} بقيم عددية فعلية من المستند (من ٢ إلى ٦ بنود).
+- إن لم توجد بيانات رقمية قابلة للمقارنة، لا تُنشئ مشهد chart إطلاقاً.
+- type=quote لرسالة محورية واحدة كحد أقصى.
+- camera من: zoom-in, zoom-out, pan-left, pan-right.
+النصوص عربية فصيحة موجزة بليغة. اعتمد على المحتوى الفعلي للمستند في كل شيء.`;
+  const usr=`نوع المستند: ${content.kind}\n\nالمحتوى:\n${content.text}`;
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json','x-api-key':apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:1800,
+      system:sys,messages:[{role:'user',content:usr}]
+    })
+  });
+  if(!resp.ok){const e=await resp.text();throw new Error('Claude '+resp.status+' '+e.slice(0,200));}
+  const data=await resp.json();
+  let txt=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+  txt=txt.replace(/```json|```/g,'').trim();
+  return JSON.parse(txt);
+}
+
+/* ============================================================
+   تدفق العمل
+   ============================================================ */
+async function startPipeline(file,apiKey){
+  $('cardProc').style.display='block';
+  $('logbox').innerHTML=''; prog(5);
+
+  setStep(2);
+  let l=log('استخراج المحتوى من '+file.name+' ...');
+  let content;
+  try{
+    content=await extractContent(file);
+    logDone(l);
+    log(`تم استخراج ${content.text.length} حرفاً (${content.kind})`,'ok');
+    prog(38);
+  }catch(err){logFail(l);log('فشل الاستخراج: '+err.message,'err');resetChip();return;}
+
+  if(content.text.trim().length<20){
+    logFail(l);log('المحتوى فارغ تقريباً — تحقق من وضوح الملف.','err');
+    resetChip();return;
+  }
+
+  setStep(3);
+  let l2=log('Claude يخرج سيناريو الفيديو السينمائي ...');
+  try{
+    scenario=await analyzeWithClaude(content,apiKey);
+    logDone(l2);
+    log(`سيناريو سينمائي من ${scenario.scenes.length} مشاهد`,'ok');
+    prog(72);
+  }catch(err){logFail(l2);log('فشل التحليل: '+err.message,'err');resetChip();return;}
+
+  showScenario(scenario);
+
+  setStep(4);
+  let l3=log('بناء المشاهد السينمائية وحركات الكاميرا ...');
+  buildVideoFrames(scenario);
+  logDone(l3);
+  log('الفيديو السينمائي جاهز ✦','ok');
+  prog(100);
+
+  resetChip();
+  $('cardStage').style.display='block';
+  $('cardStage').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>playPreview(),700);
+}
+function resetChip(){
+  const sp=document.querySelector('.filechip .spin');
+  if(sp)sp.outerHTML='<span style="color:var(--accent);font-size:20px">✓</span>';
+}
+function showScenario(sc){
+  $('cardScenario').classList.remove('hidden');
+  const L={intro:'افتتاحية',point:'نقطة',stat:'رقم مفتاحي',chart:'مخطط بياني',quote:'رسالة محورية',outro:'خاتمة'};
+  $('sceneList').innerHTML=sc.scenes.map((s,i)=>`
+    <div class="scene-item">
+      <span class="num">${i+1}</span>
+      <div class="body">
+        <b>${L[s.type]||s.type} — ${s.heading||s.label||s.value||s.text||''}</b>
+        <span>🎥 ${s.camera||'ثابت'} · ${s.sub||s.label||''}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   3) المحرّك السينمائي — Canvas 1920×1080
+   ============================================================ */
+const canvas=$('stage'), ctx=canvas.getContext('2d');
+const W=1920,H=1080,FPS=30,SCENE_SEC=4.0;
+let frames=[];
+
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeOutBack=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+
+/* نجوم خلفية ثابتة (طبقة عمق بعيدة) */
+let starfield=[];
+function initStars(){
+  starfield=[];
+  for(let i=0;i<140;i++){
+    starfield.push({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*1.8+0.3, tw:Math.random()*6.28,
+      depth:Math.random()*0.6+0.2
+    });
+  }
+}
+/* جسيمات أمامية (طبقة عمق قريبة) */
+let particles=[];
+function initParticles(){
+  particles=[];
+  for(let i=0;i<40;i++){
+    particles.push({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*3+1, sp:Math.random()*0.4+0.1,
+      depth:Math.random()*0.8+0.5, drift:Math.random()*6.28
+    });
+  }
+}
+
+function buildVideoFrames(sc){
+  frames=[]; initStars(); initParticles();
+  const per=Math.round(SCENE_SEC*FPS);
+  sc.scenes.forEach((scene,si)=>{
+    for(let f=0;f<per;f++){
+      frames.push({scene,t:f/per,si,total:sc.scenes.length});
+    }
+  });
+  $('durLabel').textContent='المدة: '+(frames.length/FPS).toFixed(1)+
+    ' ثانية · '+sc.scenes.length+' مشاهد · 1080p';
+}
+
+/* حركة الكاميرا: ترجع {scale, dx, dy} */
+function cameraTransform(type,t){
+  const e=easeInOut(t);
+  switch(type){
+    case 'zoom-in':  return {scale:1.0+0.18*e, dx:0, dy:0};
+    case 'zoom-out': return {scale:1.18-0.18*e, dx:0, dy:0};
+    case 'pan-left': return {scale:1.12, dx:(0.5-e)*120, dy:0};
+    case 'pan-right':return {scale:1.12, dx:(e-0.5)*120, dy:0};
+    default:         return {scale:1.05+0.04*Math.sin(t*3), dx:0, dy:0};
+  }
+}
+
+/* خلفية سينمائية متعددة الطبقات */
+function drawCinematicBG(globalT,camScale){
+  const P=PALETTES[visualStyle];
+
+  // تدرّج أساسي
+  const g=ctx.createLinearGradient(0,0,W*0.3,H);
+  g.addColorStop(0,P.bgA); g.addColorStop(1,P.bgB);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  // طبقة المزاج (mood light) متحركة
+  const mx=W*0.5+Math.sin(globalT*0.4)*300;
+  const my=H*0.3+Math.cos(globalT*0.3)*150;
+  const mg=ctx.createRadialGradient(mx,my,60,mx,my,820);
+  mg.addColorStop(0,P.mood); mg.addColorStop(1,'transparent');
+  ctx.fillStyle=mg; ctx.fillRect(0,0,W,H);
+
+  // توهج زاوية
+  const cg=ctx.createRadialGradient(W*0.85,-100,40,W*0.85,-100,700);
+  cg.addColorStop(0,P.mood); cg.addColorStop(1,'transparent');
+  ctx.fillStyle=cg; ctx.fillRect(0,0,W,H);
+
+  // نجوم (طبقة عمق بعيدة — تتحرك ببطء مع الكاميرا)
+  starfield.forEach(s=>{
+    const tw=0.4+0.6*Math.abs(Math.sin(globalT*1.5+s.tw));
+    ctx.globalAlpha=tw*s.depth;
+    ctx.fillStyle='#fff';
+    ctx.beginPath();
+    ctx.arc(s.x+(camScale-1)*200*s.depth, s.y, s.r,0,7);
+    ctx.fill();
+  });
+  ctx.globalAlpha=1;
+}
+
+/* جسيمات أمامية */
+function drawParticles(globalT){
+  const P=PALETTES[visualStyle];
+  particles.forEach(p=>{
+    p.y-=p.sp*p.depth;
+    if(p.y<-10)p.y=H+10;
+    const x=p.x+Math.sin(globalT*0.8+p.drift)*25*p.depth;
+    ctx.globalAlpha=0.15+0.25*p.depth;
+    ctx.fillStyle=P.accent;
+    ctx.beginPath();
+    ctx.arc(x,p.y,p.r*p.depth,0,7);
+    ctx.fill();
+  });
+  ctx.globalAlpha=1;
+}
+
+/* تأثير سينمائي: أشرطة سوداء علوية وسفلية */
+function drawLetterbox(){
+  ctx.fillStyle='#000';
+  ctx.fillRect(0,0,W,H*0.055);
+  ctx.fillRect(0,H*0.945,W,H*0.055);
+}
+/* فينييت سينمائي */
+function drawVignette(){
+  const vg=ctx.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.85);
+  vg.addColorStop(0,'transparent');
+  vg.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+}
+/* حبيبات الفيلم (grain) */
+function drawGrain(globalT){
+  ctx.globalAlpha=0.035;
+  for(let i=0;i<450;i++){
+    ctx.fillStyle=Math.random()>0.5?'#fff':'#000';
+    ctx.fillRect(Math.random()*W,Math.random()*H,1.6,1.6);
+  }
+  ctx.globalAlpha=1;
+}
+
+/* نص عربي مع التفاف */
+function wrapText(text,maxW){
+  const words=(text||'').split(' ');
+  const lines=[];let line='';
+  words.forEach(w=>{
+    const test=line?line+' '+w:w;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w;}
+    else line=test;
+  });
+  if(line)lines.push(line);
+  return lines;
+}
+function drawTextBlock(text,x,y,maxW,lineH){
+  const lines=wrapText(text,maxW);
+  lines.forEach((ln,i)=>ctx.fillText(ln,x,y+i*lineH));
+  return lines.length*lineH;
+}
+
+/* شريط تقدّم سينمائي رفيع */
+function drawProgress(si,total,t){
+  const P=PALETTES[visualStyle];
+  const y=H*0.945-3;
+  const filled=((si+t)/total)*W;
+  ctx.fillStyle='rgba(255,255,255,0.08)';
+  ctx.fillRect(0,y,W,3);
+  ctx.fillStyle=P.accent;
+  ctx.fillRect(0,y,filled,3);
+}
+function drawWatermark(){
+  ctx.font='600 26px Tajawal';
+  ctx.fillStyle='rgba(255,255,255,0.32)';
+  ctx.textAlign='right';
+  ctx.fillText('🎬 مرئيات AI',W-80,H*0.055+52);
+}
+
+/* ============================================================
+   مكتبة الأيقونات — رسومات متجهة بالكود (بلا اعتماد خارجي)
+   كل أيقونة تُرسم داخل مربع 100×100 حول نقطة (0,0)
+   prog: 0..1 لرسم الأيقونة تدريجياً
+   ============================================================ */
+function drawIcon(name,cx,cy,size,color,prog){
+  const s=size/100;
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.scale(s,s);
+  ctx.strokeStyle=color;
+  ctx.fillStyle=color;
+  ctx.lineWidth=7;
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  const p=Math.max(0,Math.min(1,prog));
+
+  const arc=(x,y,r,a0,a1)=>{
+    ctx.beginPath();
+    ctx.arc(x,y,r,a0,a0+(a1-a0)*p);
+    ctx.stroke();
+  };
+  const line=(x1,y1,x2,y2)=>{
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x1+(x2-x1)*p,y1+(y2-y1)*p);
+    ctx.stroke();
+  };
+
+  switch(name){
+    case 'growth': // سهم صاعد
+      line(-38,30,-10,2); line(-10,2,12,18);
+      ctx.beginPath();
+      ctx.moveTo(12,18); ctx.lineTo(40,-28); ctx.stroke();
+      if(p>0.7){ ctx.beginPath();
+        ctx.moveTo(40,-28);ctx.lineTo(22,-26);
+        ctx.moveTo(40,-28);ctx.lineTo(38,-8);ctx.stroke(); }
+      break;
+    case 'chart': // أعمدة بيانية
+      [[-30,15,18],[-5,-5,38],[20,5,28]].forEach((b,i)=>{
+        const h=b[2]*p;
+        ctx.fillRect(b[0],28-h,16,h);
+      });
+      break;
+    case 'target': // هدف
+      arc(0,0,38,0,6.28); arc(0,0,22,0,6.28);
+      if(p>0.6){ctx.beginPath();ctx.arc(0,0,7,0,6.28);ctx.fill();}
+      break;
+    case 'team': // فريق
+      arc(-16,-8,13,0,6.28); arc(16,-8,13,0,6.28);
+      if(p>0.5){
+        ctx.beginPath();ctx.arc(-16,22,20,Math.PI,2*Math.PI);ctx.stroke();
+        ctx.beginPath();ctx.arc(16,22,20,Math.PI,2*Math.PI);ctx.stroke();
+      }
+      break;
+    case 'shield': // درع أمان
+      ctx.beginPath();
+      ctx.moveTo(0,-40);
+      ctx.lineTo(34,-26);ctx.lineTo(34,8);
+      ctx.quadraticCurveTo(34,34,0,44);
+      ctx.quadraticCurveTo(-34,34,-34,8);
+      ctx.lineTo(-34,-26);ctx.closePath();
+      ctx.globalAlpha=p;ctx.stroke();ctx.globalAlpha=1;
+      if(p>0.7){line(-14,2,-2,16);line(-2,16,18,-12);}
+      break;
+    case 'idea': // فكرة (مصباح)
+      arc(0,-10,26,0,6.28);
+      if(p>0.6){
+        ctx.beginPath();
+        ctx.moveTo(-12,20);ctx.lineTo(12,20);
+        ctx.moveTo(-9,32);ctx.lineTo(9,32);ctx.stroke();
+      }
+      break;
+    case 'check': // علامة صح
+      line(-30,2,-8,26); line(-8,26,34,-26);
+      break;
+    case 'document': // مستند
+      ctx.beginPath();
+      ctx.moveTo(-26,-40);ctx.lineTo(14,-40);ctx.lineTo(30,-24);
+      ctx.lineTo(30,40);ctx.lineTo(-26,40);ctx.closePath();
+      ctx.globalAlpha=p;ctx.stroke();ctx.globalAlpha=1;
+      if(p>0.6){
+        [-12,2,16].forEach(y=>{
+          ctx.beginPath();ctx.moveTo(-14,y);ctx.lineTo(18,y);ctx.stroke();
+        });
+      }
+      break;
+    case 'gear': // ترس
+      for(let i=0;i<8;i++){
+        const a=i/8*6.28;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a)*26,Math.sin(a)*26);
+        ctx.lineTo(Math.cos(a)*40*p,Math.sin(a)*40*p);
+        ctx.stroke();
+      }
+      arc(0,0,24,0,6.28);
+      break;
+    case 'clock': // ساعة
+      arc(0,0,38,0,6.28);
+      if(p>0.5){line(0,0,0,-24);line(0,0,16,8);}
+      break;
+    case 'location': // موقع
+      ctx.beginPath();
+      ctx.arc(0,-8,24,Math.PI*0.85,Math.PI*0.15);
+      ctx.lineTo(0,40);ctx.closePath();
+      ctx.globalAlpha=p;ctx.stroke();ctx.globalAlpha=1;
+      if(p>0.6){ctx.beginPath();ctx.arc(0,-8,9,0,6.28);ctx.fill();}
+      break;
+    case 'money': // مال
+      arc(0,0,38,0,6.28);
+      if(p>0.5){
+        ctx.font='700 46px Cairo';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.globalAlpha=(p-0.5)*2;
+        ctx.fillText('﷼',0,2);
+        ctx.globalAlpha=1;ctx.textBaseline='alphabetic';
+      }
+      break;
+    case 'alert': // تنبيه
+      ctx.beginPath();
+      ctx.moveTo(0,-38);ctx.lineTo(40,32);ctx.lineTo(-40,32);ctx.closePath();
+      ctx.globalAlpha=p;ctx.stroke();ctx.globalAlpha=1;
+      if(p>0.7){line(0,-6,0,14);
+        ctx.beginPath();ctx.arc(0,24,3.5,0,6.28);ctx.fill();}
+      break;
+    case 'rocket': // صاروخ
+      ctx.beginPath();
+      ctx.moveTo(0,-42);
+      ctx.quadraticCurveTo(20,-10,16,24);
+      ctx.lineTo(-16,24);
+      ctx.quadraticCurveTo(-20,-10,0,-42);
+      ctx.globalAlpha=p;ctx.stroke();ctx.globalAlpha=1;
+      if(p>0.6){ctx.beginPath();ctx.arc(0,-8,7,0,6.28);ctx.stroke();
+        line(-16,24,-28,42);line(16,24,28,42);}
+      break;
+    case 'network': // شبكة
+      const nodes=[[0,-32],[-30,18],[30,18]];
+      if(p>0.4) nodes.forEach((n,i)=>{
+        const m=nodes[(i+1)%3];
+        ctx.beginPath();ctx.moveTo(n[0],n[1]);ctx.lineTo(m[0],m[1]);ctx.stroke();
+      });
+      nodes.forEach(n=>{
+        ctx.beginPath();ctx.arc(n[0],n[1],11*p,0,6.28);ctx.fill();
+      });
+      break;
+    case 'star':
+    default: // نجمة
+      ctx.beginPath();
+      for(let i=0;i<10;i++){
+        const r=i%2?16:40;
+        const a=i/10*6.28-Math.PI/2;
+        const x=Math.cos(a)*r,y=Math.sin(a)*r;
+        i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      }
+      ctx.closePath();
+      ctx.globalAlpha=p;ctx.stroke();ctx.globalAlpha=1;
+      break;
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   رسم المخططات البيانية المتحركة
+   ============================================================ */
+function drawBarChart(data,cx,cy,w,h,prog){
+  const P=PALETTES[visualStyle];
+  const max=Math.max(...data.map(d=>+d.value||0),1);
+  const n=data.length;
+  const gap=w*0.04;
+  const barW=(w-gap*(n-1))/n;
+  const x0=cx-w/2;
+  ctx.textAlign='center';
+
+  data.forEach((d,i)=>{
+    const val=+d.value||0;
+    const grow=easeOut(Math.min(Math.max((prog-i*0.08)/0.5,0),1));
+    const barH=(val/max)*h*grow;
+    const x=x0+i*(barW+gap);
+    // عمود بتدرّج
+    const g=ctx.createLinearGradient(0,cy,0,cy-barH);
+    g.addColorStop(0,P.accent2); g.addColorStop(1,P.accent);
+    ctx.fillStyle=g;
+    ctx.fillRect(x,cy-barH,barW,barH);
+    // القيمة
+    if(grow>0.85){
+      ctx.fillStyle='#fff';
+      ctx.font='700 34px Cairo';
+      ctx.fillText(Math.round(val*grow),x+barW/2,cy-barH-16);
+    }
+    // التسمية
+    ctx.fillStyle=P.dim||'#8492b5';
+    ctx.font='400 26px Tajawal';
+    ctx.fillText(d.label||'',x+barW/2,cy+38);
+  });
+  // خط القاعدة
+  ctx.strokeStyle='rgba(255,255,255,0.15)';
+  ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x0,cy);ctx.lineTo(x0+w,cy);ctx.stroke();
+}
+
+function drawPieChart(data,cx,cy,radius,prog){
+  const P=PALETTES[visualStyle];
+  const total=data.reduce((s,d)=>s+(+d.value||0),0)||1;
+  const cols=[P.accent,P.accent2,'#f0b84a','#4a9eff','#f07a4a','#22d3a8'];
+  let a0=-Math.PI/2;
+  const sweep=easeOut(prog)*Math.PI*2;
+  data.forEach((d,i)=>{
+    const frac=(+d.value||0)/total;
+    const a1=a0+frac*Math.PI*2;
+    const drawTo=Math.min(a1,-Math.PI/2+sweep);
+    if(drawTo>a0){
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,radius,a0,drawTo);
+      ctx.closePath();
+      ctx.fillStyle=cols[i%cols.length];
+      ctx.fill();
+    }
+    a0=a1;
+  });
+  // ثقب وسطي (دونات)
+  ctx.beginPath();
+  ctx.arc(cx,cy,radius*0.52,0,6.28);
+  ctx.fillStyle=PALETTES[visualStyle].bgB||'#15243f';
+  ctx.fill();
+  // وسيلة الإيضاح
+  if(prog>0.85){
+    ctx.textAlign='right';
+    data.forEach((d,i)=>{
+      const ly=cy-radius+i*44;
+      ctx.fillStyle=cols[i%cols.length];
+      ctx.fillRect(cx+radius+40,ly-16,24,24);
+      ctx.fillStyle='#fff';
+      ctx.font='400 28px Tajawal';
+      ctx.fillText((d.label||'')+'  '+(d.value||''),cx+radius+200,ly+4);
+    });
+    ctx.textAlign='center';
+  }
+}
+
+function drawLineChart(data,cx,cy,w,h,prog){
+  const P=PALETTES[visualStyle];
+  const max=Math.max(...data.map(d=>+d.value||0),1);
+  const n=data.length;
+  const x0=cx-w/2;
+  const pts=data.map((d,i)=>({
+    x:x0+(i/(n-1))*w,
+    y:cy-((+d.value||0)/max)*h,
+    d
+  }));
+  // المسار المتحرك
+  const reveal=easeInOut(prog);
+  ctx.strokeStyle=P.accent;
+  ctx.lineWidth=5;
+  ctx.lineJoin='round';
+  ctx.beginPath();
+  const drawN=Math.max(1,Math.floor(reveal*n));
+  pts.slice(0,drawN).forEach((pt,i)=>{
+    i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y);
+  });
+  ctx.stroke();
+  // النقاط والقيم
+  pts.slice(0,drawN).forEach(pt=>{
+    ctx.fillStyle=P.accent2;
+    ctx.beginPath();ctx.arc(pt.x,pt.y,9,0,6.28);ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.font='600 24px Cairo';
+    ctx.textAlign='center';
+    ctx.fillText(pt.d.value||'',pt.x,pt.y-20);
+    ctx.fillStyle=P.dim||'#8492b5';
+    ctx.font='400 24px Tajawal';
+    ctx.fillText(pt.d.label||'',pt.x,cy+36);
+  });
+  ctx.strokeStyle='rgba(255,255,255,0.15)';
+  ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x0,cy);ctx.lineTo(x0+w,cy);ctx.stroke();
+}
+
+
+/* --- رسم إطار سينمائي --- */
+function renderFrame(idx){
+  const fr=frames[idx]; if(!fr)return;
+  const {scene,t,si,total}=fr;
+  const globalT=idx/FPS;
+  const P=PALETTES[visualStyle];
+
+  // حركة الكاميرا
+  const cam=cameraTransform(scene.camera,t);
+
+  ctx.clearRect(0,0,W,H);
+
+  // خلفية (تتأثر بمقياس الكاميرا)
+  ctx.save();
+  ctx.translate(W/2,H/2);
+  ctx.scale(cam.scale,cam.scale);
+  ctx.translate(-W/2+cam.dx,-H/2+cam.dy);
+  drawCinematicBG(globalT,cam.scale);
+  drawParticles(globalT);
+  ctx.restore();
+
+  // المحتوى (يتحرك مع الكاميرا أيضاً لكن بعمق مختلف)
+  ctx.save();
+  ctx.translate(W/2,H/2);
+  ctx.scale(cam.scale*1.0,cam.scale*1.0);
+  ctx.translate(-W/2+cam.dx*1.4,-H/2+cam.dy*1.4);
+
+  ctx.textAlign='center';
+  ctx.direction='rtl';
+
+  // دخول/خروج
+  const appear=easeOut(Math.min(t/0.20,1));
+  const exit=t>0.86?easeInOut((t-0.86)/0.14):0;
+  const alpha=appear*(1-exit);
+  const rise=(1-appear)*70-exit*45;
+
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.translate(0,rise);
+  const cx=W/2, cy=H/2;
+
+  if(scene.type==='intro'){
+    // أيقونة علوية متحركة
+    const iconProg=easeOut(Math.min(t/0.45,1));
+    ctx.save();
+    ctx.shadowColor=P.glow; ctx.shadowBlur=24;
+    drawIcon(scene.icon||'star',cx,cy-250,110,P.accent,iconProg);
+    ctx.restore();
+
+    // خط مزخرف علوي
+    ctx.strokeStyle=P.accent;
+    ctx.lineWidth=4;
+    ctx.shadowColor=P.glow; ctx.shadowBlur=20;
+    const lw=180*appear;
+    ctx.beginPath();
+    ctx.moveTo(cx-lw,cy-150); ctx.lineTo(cx+lw,cy-150);
+    ctx.stroke();
+    ctx.shadowBlur=0;
+
+    ctx.fillStyle='#fff';
+    ctx.font='900 96px Cairo,Tajawal';
+    ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=24;
+    drawTextBlock(scene.heading||scenario.title,cx,cy+10,W-360,112);
+    ctx.shadowBlur=0;
+
+    ctx.fillStyle=P.accent;
+    ctx.font='500 42px Tajawal';
+    drawTextBlock(scene.sub||scenario.subtitle,cx,cy+150,W-480,58);
+  }
+  else if(scene.type==='stat'){
+    const raw=(scene.value||'').toString();
+    const m=raw.match(/[\d.,]+/);
+    let disp=raw;
+    if(m){
+      const target=parseFloat(m[0].replace(/,/g,''));
+      const cur=target*easeOut(Math.min(t/0.65,1));
+      const fm=Number.isInteger(target)
+        ? Math.round(cur).toLocaleString('ar-EG')
+        : cur.toFixed(1);
+      disp=raw.replace(m[0],fm);
+    }
+    // حلقة مضيئة خلف الرقم
+    ctx.strokeStyle=P.accent2;
+    ctx.lineWidth=6;
+    ctx.globalAlpha=alpha*0.5;
+    ctx.beginPath();
+    ctx.arc(cx,cy-10,260,-Math.PI/2,-Math.PI/2+easeOut(Math.min(t/0.7,1))*Math.PI*2);
+    ctx.stroke();
+    ctx.globalAlpha=alpha;
+
+    // أيقونة صغيرة أعلى الرقم
+    const sIcon=easeOut(Math.min(t/0.4,1));
+    drawIcon(scene.icon||'chart',cx,cy-200,84,P.accent2,sIcon);
+
+    ctx.fillStyle=P.accent;
+    ctx.font='900 200px Cairo,Tajawal';
+    ctx.shadowColor=P.glow; ctx.shadowBlur=40;
+    ctx.fillText(disp,cx,cy+40);
+    ctx.shadowBlur=0;
+
+    ctx.fillStyle='#fff';
+    ctx.font='500 46px Tajawal';
+    drawTextBlock(scene.label||scene.sub||'',cx,cy+150,W-420,60);
+  }
+  else if(scene.type==='quote'){
+    // علامات اقتباس كبيرة
+    ctx.fillStyle=P.accent2;
+    ctx.globalAlpha=alpha*0.35;
+    ctx.font='900 220px Cairo';
+    ctx.fillText('"',cx,cy-140);
+    ctx.globalAlpha=alpha;
+
+    ctx.fillStyle='#fff';
+    ctx.font='700 60px Cairo,Tajawal';
+    drawTextBlock(scene.text||scene.heading||'',cx,cy+10,W-460,80);
+  }
+  else if(scene.type==='chart'){
+    // عنوان المخطط
+    ctx.fillStyle='#fff';
+    ctx.font='800 60px Cairo,Tajawal';
+    ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=16;
+    drawTextBlock(scene.heading||'',cx,cy-260,W-380,72);
+    ctx.shadowBlur=0;
+
+    const cData=Array.isArray(scene.data)?scene.data:[];
+    const cProg=easeOut(Math.min(t/0.75,1));
+    if(cData.length){
+      const ctype=scene.chartType||'bar';
+      if(ctype==='pie'){
+        drawPieChart(cData,cx,cy+40,200,cProg);
+      }else if(ctype==='line'){
+        drawLineChart(cData,cx,cy+120,W*0.6,300,cProg);
+      }else{
+        drawBarChart(cData,cx,cy+140,W*0.6,320,cProg);
+      }
+    }else{
+      // لا بيانات — أيقونة مخطط فقط
+      drawIcon('chart',cx,cy+40,160,P.accent,cProg);
+    }
+  }
+  else if(scene.type==='outro'){
+    // دائرة إنجاز
+    ctx.strokeStyle=P.accent;
+    ctx.lineWidth=6;
+    ctx.shadowColor=P.glow; ctx.shadowBlur=24;
+    ctx.beginPath();
+    ctx.arc(cx,cy-200,46,-Math.PI/2,-Math.PI/2+appear*Math.PI*2);
+    ctx.stroke();
+    ctx.shadowBlur=0;
+    ctx.fillStyle=P.accent;
+    ctx.font='700 42px Tajawal';
+    ctx.fillText('✓',cx,cy-184);
+
+    ctx.fillStyle='#fff';
+    ctx.font='900 84px Cairo,Tajawal';
+    ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=20;
+    drawTextBlock(scene.heading||'الخلاصة',cx,cy-30,W-380,100);
+    ctx.shadowBlur=0;
+
+    ctx.fillStyle=P.accent2;
+    ctx.font='400 40px Tajawal';
+    drawTextBlock(scene.sub||'',cx,cy+100,W-480,54);
+  }
+  else { // point
+    // أيقونة المشهد المتحركة
+    const pIcon=easeOut(Math.min(t/0.45,1));
+    ctx.save();
+    ctx.shadowColor=P.glow; ctx.shadowBlur=22;
+    drawIcon(scene.icon||'document',cx,cy-235,120,P.accent,pIcon);
+    ctx.restore();
+
+    // شارة رقم النقطة صغيرة بجانب الأيقونة
+    ctx.fillStyle=P.accent2;
+    ctx.beginPath();
+    ctx.arc(cx+95,cy-285,32,0,7);
+    ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.font='800 34px Cairo';
+    ctx.fillText(si,cx+95,cy-273);
+
+    ctx.fillStyle='#fff';
+    ctx.font='800 72px Cairo,Tajawal';
+    ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=18;
+    const hH=drawTextBlock(scene.heading||'',cx,cy-30,W-380,88);
+    ctx.shadowBlur=0;
+
+    ctx.fillStyle=PALETTES[visualStyle].accent;
+    ctx.font='400 40px Tajawal';
+    drawTextBlock(scene.sub||'',cx,cy-30+hH+24,W-520,54);
+  }
+
+  ctx.restore();
+  ctx.restore();
+
+  // عناصر سينمائية ثابتة (لا تتأثر بالكاميرا)
+  drawGrain(globalT);
+  drawVignette();
+  drawLetterbox();
+  drawProgress(si,total,t);
+  drawWatermark();
+}
+
+/* ============================================================
+   4) المعاينة
+   ============================================================ */
+let previewRAF=null;
+let lastSpokenScene=-1;
+
+function speakScene(scene){
+  if(!voiceEnabled || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const text=sceneSpeech(scene);
+  if(!text) return;
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-SA';
+  if(selectedVoice) u.voice=selectedVoice;
+  u.rate=parseFloat($('voiceRate').value||'0.95');
+  u.pitch=1;
+  speechSynthesis.speak(u);
+}
+
+function playPreview(){
+  if(playing)return;
+  playing=true;
+  lastSpokenScene=-1;
+  $('btnPlay').textContent='⏸ إيقاف';
+  const start=performance.now();
+  function loop(now){
+    const idx=Math.floor((now-start)/1000*FPS);
+    if(idx>=frames.length){
+      playing=false;
+      speechSynthesis.cancel();
+      $('btnPlay').textContent='▶ إعادة التشغيل';
+      $('sceneLabel').textContent='انتهت المعاينة';
+      renderFrame(frames.length-1);
+      return;
+    }
+    renderFrame(idx);
+    const fr=frames[idx];
+    // نطق المشهد عند بدايته
+    if(fr.si!==lastSpokenScene){
+      lastSpokenScene=fr.si;
+      speakScene(fr.scene);
+    }
+    $('sceneLabel').textContent='المشهد '+(fr.si+1)+' / '+fr.total+
+      ' · 🎥 '+(fr.scene.camera||'ثابت')+(voiceEnabled?' · 🔊':'');
+    previewRAF=requestAnimationFrame(loop);
+  }
+  previewRAF=requestAnimationFrame(loop);
+}
+function stopPreview(){
+  playing=false;
+  speechSynthesis.cancel();
+  if(previewRAF)cancelAnimationFrame(previewRAF);
+  $('btnPlay').textContent='▶ تشغيل المعاينة';
+}
+$('btnPlay').addEventListener('click',()=>{
+  if(playing)stopPreview();else playPreview();
+});
+
+/* ============================================================
+   5) إنتاج وتنزيل الفيديو
+   ============================================================ */
+$('btnRender').addEventListener('click',async()=>{
+  if(!frames.length)return;
+  stopPreview();
+  const btn=$('btnRender');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> جارٍ الإنتاج...';
+  try{
+    // مسار الفيديو من Canvas
+    const videoStream=canvas.captureStream(FPS);
+    const tracks=[...videoStream.getVideoTracks()];
+
+    // محاولة دمج مسار صوتي حقيقي إن أمكن
+    let audioCtx=null, audioDest=null, voiceRecorded=false;
+    if(voiceEnabled && 'speechSynthesis' in window){
+      try{
+        audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+        audioDest=audioCtx.createMediaStreamDestination();
+        // نغمة صامتة لإبقاء المسار الصوتي حياً
+        const osc=audioCtx.createOscillator();
+        const gain=audioCtx.createGain();
+        gain.gain.value=0.0001;
+        osc.connect(gain); gain.connect(audioDest);
+        osc.start();
+        tracks.push(...audioDest.stream.getAudioTracks());
+        voiceRecorded=true;
+      }catch(e){ voiceRecorded=false; }
+    }
+
+    const stream=new MediaStream(tracks);
+    let mime='video/webm;codecs=vp9,opus';
+    if(!MediaRecorder.isTypeSupported(mime)) mime='video/webm';
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:9_000_000});
+    const chunks=[];
+    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    const done=new Promise(res=>{
+      rec.onstop=()=>{
+        const blob=new Blob(chunks,{type:'video/webm'});
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');
+        a.href=url;
+        a.download=(scenario.title||'marayat-video').replace(/\s+/g,'-')+'.webm';
+        a.click();
+        URL.revokeObjectURL(url);
+        res();
+      };
+    });
+
+    rec.start();
+    lastSpokenScene=-1;
+    const perScene=Math.round(SCENE_SEC*FPS);
+    for(let i=0;i<frames.length;i++){
+      renderFrame(i);
+      const fr=frames[i];
+      // نطق التعليق الصوتي حيّاً أثناء التسجيل (يُلتقط عبر صوت النظام في بعض المتصفحات)
+      if(voiceEnabled && fr.si!==lastSpokenScene){
+        lastSpokenScene=fr.si;
+        speakScene(fr.scene);
+      }
+      $('sceneLabel').textContent='إنتاج: المشهد '+(fr.si+1)+'/'+fr.total;
+      btn.innerHTML='<span class="spin"></span> إنتاج '+
+        Math.round((i/frames.length)*100)+'%';
+      await new Promise(r=>setTimeout(r,1000/FPS));
+    }
+    speechSynthesis.cancel();
+    rec.stop();
+    await done;
+    if(audioCtx) audioCtx.close();
+
+    btn.innerHTML='✓ تم التنزيل';
+    setTimeout(()=>{btn.innerHTML='⬇ إنتاج وتنزيل الفيديو';btn.disabled=false;},2500);
+  }catch(err){
+    speechSynthesis.cancel();
+    alert('تعذّر إنتاج الفيديو: '+err.message);
+    btn.innerHTML='⬇ إنتاج وتنزيل الفيديو';btn.disabled=false;
+  }
+});
+
+$('btnReset').addEventListener('click',()=>{
+  stopPreview();
+  speechSynthesis.cancel();
+  currentFile=null;scenario=null;frames=[];
+  $('fileChipBox').innerHTML='';
+  $('cardProc').style.display='none';
+  $('cardStage').style.display='none';
+  $('cardScenario').classList.add('hidden');
+  $('logbox').innerHTML='';prog(0);
+  setStep(1);fileInput.value='';
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ============================================================
+   حفظ مفتاح API في متصفح المستخدم (آمن — لا يدخل ملف الكود)
+   ============================================================ */
+const KEY_STORE='marayat_claude_key';
+
+function saveKeyIfRequested(key){
+  try{
+    if($('rememberKey').checked){
+      localStorage.setItem(KEY_STORE,key);
+    }else{
+      localStorage.removeItem(KEY_STORE);
+    }
+  }catch(e){/* قد يكون التخزين معطلاً */}
+}
+
+function loadSavedKey(){
+  try{
+    const saved=localStorage.getItem(KEY_STORE);
+    if(saved){
+      $('apiKey').value=saved;
+      $('rememberKey').checked=true;
+    }
+  }catch(e){/* تجاهل */}
+}
+
+// عند إلغاء التذكّر، يُحذف المفتاح فوراً من المتصفح
+$('rememberKey').addEventListener('change',()=>{
+  if(!$('rememberKey').checked){
+    try{ localStorage.removeItem(KEY_STORE); }catch(e){}
+  }
+});
+
+// استرجاع المفتاح المحفوظ عند فتح الصفحة
+loadSavedKey();
+
+/* شاشة بداية */
+ctx.fillStyle='#070a14';ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#8492b5';ctx.textAlign='center';ctx.direction='rtl';
+ctx.font='500 40px Tajawal';
+ctx.fillText('الفيديو السينمائي سيظهر هنا بعد تحليل المستند',W/2,H/2);
+</script>
+</body>
+</html>
